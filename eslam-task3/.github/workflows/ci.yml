@@ -1,0 +1,29 @@
+name: CI - Lint & Build Verification
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
+
+jobs:
+  lint-and-build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Lint Python and Ansible
+        run: |
+          pip install flake8 ansible-core
+          ansible-galaxy collection install community.docker community.general
+          flake8 app.py db.py --max-line-length=120
+          ansible-playbook --syntax-check -i ansible/inventory/hosts.ini ansible/local.yml ansible/deploy.yml
+
+      - name: Build Docker image
+        run: docker build -t nti-flask-app:ci .

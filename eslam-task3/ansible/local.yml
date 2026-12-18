@@ -1,0 +1,14 @@
+---
+- name: Configure EC2 Instance via ansible-pull
+  hosts: localhost
+  connection: local
+  become: true
+  roles:
+    - role: hardening
+      tags: [hardening, security]
+    - role: docker
+      tags: [docker]
+    - role: nginx
+      tags: [nginx, tls]
+    - role: app
+      tags: [app, deploy]
